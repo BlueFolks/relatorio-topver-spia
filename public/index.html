@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Relatório — TOPVER + SPIA | Abril 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#08090c;--s:#12141a;--s2:#1a1d26;--b:#252832;--t:#eaecf2;--t2:#a0a6b8;--t3:#636a80;--blue:#4f8ff7;--green:#34d399;--gs:rgba(52,211,153,.1);--gb:rgba(52,211,153,.25);--red:#f87171;--rs:rgba(248,113,113,.1);--rb:rgba(248,113,113,.25);--amber:#fbbf24;--as:rgba(251,191,36,.1);--ab:rgba(251,191,36,.25);--purple:#a78bfa;--cyan:#22d3ee}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t);-webkit-font-smoothing:antialiased;line-height:1.6}
+  .page{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+
+  .header{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--b)}
+  .h-title{font-family:'Fraunces',serif;font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .h-sub{color:var(--t2);font-size:12px;margin-top:3px}
+  .h-meta{font-size:11px;color:var(--t3);margin-top:8px;line-height:1.8}
+  .h-meta b{color:var(--t2);font-weight:500}
+
+  .tabs{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:9px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--b);background:transparent;color:var(--t3);transition:all .2s;white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+  .tab:active{transform:scale(.97)}
+  .tab.active{background:var(--s2);border-color:var(--blue);color:var(--t)}
+  .tab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}
+
+  .account{display:none}.account.visible{display:block;animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .section{margin-bottom:28px}
+  .s-title{font-family:'Fraunces',serif;font-size:17px;font-weight:700;margin-bottom:14px}
+
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:14px}
+  .kpi-label{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin-bottom:5px}
+  .kpi-val{font-size:22px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:5px}
+  .badge{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px}
+  .badge.g{background:var(--gs);border:1px solid var(--gb);color:var(--green)}
+  .badge.r{background:var(--rs);border:1px solid var(--rb);color:var(--red)}
+  .badge.a{background:var(--as);border:1px solid var(--ab);color:var(--amber)}
+  .kpi-note{font-size:9px;color:var(--t3);margin-top:3px}
+
+  .c-card{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:16px;margin-top:8px}
+  .c-title{font-size:12px;font-weight:700;margin-bottom:2px}
+  .c-sub{font-size:9px;color:var(--t3);margin-bottom:12px}
+  .c-wrap{position:relative;height:180px}
+
+  .ins{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:14px;margin-top:8px}
+  .ins.pos{border-left:3px solid var(--green)}
+  .ins.att{border-left:3px solid var(--amber)}
+  .ins.opp{border-left:3px solid var(--purple)}
+  .ins.action{border-left:3px solid var(--cyan)}
+  .ins-tag{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+  .ins.pos .ins-tag{color:var(--green)}.ins.att .ins-tag{color:var(--amber)}.ins.opp .ins-tag{color:var(--purple)}.ins.action .ins-tag{color:var(--cyan)}
+  .ins-title{font-weight:700;font-size:13px;margin-bottom:2px}
+  .ins-body{font-size:11px;color:var(--t2);line-height:1.6}
+
+  .next-hero{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(167,139,250,.05));border:1px solid rgba(34,211,238,.25);border-radius:12px;padding:18px;margin-bottom:20px}
+  .next-hero h3{font-family:'Fraunces',serif;font-size:16px;font-weight:700;margin-bottom:5px;color:var(--cyan)}
+  .next-hero p{font-size:12px;color:var(--t2);line-height:1.7}
+  .next-hero b{color:var(--t)}
+
+  .step-timeline{position:relative;padding-left:24px}
+  .step-timeline::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--b);border-radius:2px}
+  .step{position:relative;margin-bottom:16px}.step:last-child{margin-bottom:0}
+  .step-dot{position:absolute;left:-20px;top:3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--cyan);background:var(--bg);z-index:1}
+  .step.current .step-dot{background:var(--cyan);box-shadow:0 0 6px rgba(34,211,238,.4)}
+  .step-label{font-size:9px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+  .step-title{font-weight:700;font-size:13px;margin-bottom:2px}
+  .step-body{font-size:11px;color:var(--t2);line-height:1.6}
+  .step-body b{color:var(--t)}
+
+  .action-box{background:var(--s);border:2px dashed rgba(34,211,238,.3);border-radius:12px;padding:18px;margin-top:20px;text-align:center}
+  .action-box h4{font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:4px}
+  .action-box p{font-size:11px;color:var(--t2);line-height:1.6}
+  .action-box b{color:var(--t)}
+  .action-box .qr-icon{font-size:40px;display:block;margin:8px auto 6px;opacity:.7}
+
+  .consol-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .consol-card{background:linear-gradient(135deg,var(--s),var(--s2));border:1px solid var(--b);border-radius:12px;padding:14px;text-align:center}
+  .consol-label{font-size:8px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+  .consol-val{font-size:22px;font-weight:800;letter-spacing:-1px}
+  .consol-note{font-size:9px;color:var(--t3);margin-top:2px}
+
+  .footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--b);text-align:center;font-size:10px;color:var(--t3)}
+  .footer b{color:var(--t2)}
+
+  @media(min-width:768px){
+    .page{max-width:720px;padding:40px 24px 60px}
+    .h-title{font-size:28px}
+    .kpis{grid-template-columns:repeat(4,1fr)}
+    .kpi-val{font-size:28px}
+    .consol-grid{grid-template-columns:repeat(4,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div class="h-title">Relatório de Anúncios</div>
+    <div class="h-sub">TOPVER + SPIA</div>
+    <div class="h-meta">
+      <b>Para:</b> Rubens Barata · <b>Período:</b> Últimos 60 dias · <b>Data:</b> 06/04/2026
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('topver',this)"><span class="dot" style="background:var(--blue)"></span>TOPVER</div>
+    <div class="tab" onclick="showTab('spia',this)"><span class="dot" style="background:var(--purple)"></span>SPIA</div>
+    <div class="tab" onclick="showTab('geral',this)"><span class="dot" style="background:var(--green)"></span>Geral</div>
+    <div class="tab" onclick="showTab('proximos',this)"><span class="dot" style="background:var(--cyan)"></span>Próximos Passos</div>
+  </div>
+
+  <!-- ═══ TOPVER ═══ -->
+  <div id="topver" class="account visible">
+    <div class="section">
+      <div class="s-title">TOPVER — Últimos 30 dias</div>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Conversas no WhatsApp</div>
+          <div class="kpi-val">315</div>
+          <div class="badge g">&#9650; +1,9%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Custo por conversa</div>
+          <div class="kpi-val">R$ 3,07</div>
+          <div class="badge a">&#9650; +8,9%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Investimento</div>
+          <div class="kpi-val">R$ 966</div>
+          <div class="kpi-note">R$30/dia</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pessoas alcançadas</div>
+          <div class="kpi-val">32.299</div>
+          <div class="badge g">&#9650; +6,7%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <div class="c-title">Conversas por mês</div>
+      <div class="c-sub">Quantas pessoas iniciaram conversa no WhatsApp</div>
+      <div class="c-wrap"><canvas id="tv_main"></canvas></div>
+    </div>
+
+    <div class="ins pos" style="margin-top:12px">
+      <div class="ins-tag">Tá bom</div>
+      <div class="ins-title">Volume voltou a subir e taxa de clique melhorando</div>
+      <div class="ins-body">Conversas subiram de 309 pra 315. A taxa de clique cresce todo mês (1,66% → 1,77% → 1,80%), mostrando que o público continua engajando.</div>
+    </div>
+    <div class="ins opp">
+      <div class="ins-tag">Próximo passo</div>
+      <div class="ins-title">Novos criativos a caminho</div>
+      <div class="ins-body">Vamos solicitar novas peças visuais pra testar e buscar desempenhos ainda melhores, derrubando o custo por conversa.</div>
+    </div>
+  </div>
+
+  <!-- ═══ SPIA ═══ -->
+  <div id="spia" class="account">
+    <div class="section">
+      <div class="s-title">SPIA — Últimos 30 dias</div>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Conversas no WhatsApp</div>
+          <div class="kpi-val" style="color:var(--green)">367</div>
+          <div class="badge g">&#9650; +66,8%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Custo por conversa</div>
+          <div class="kpi-val">R$ 2,62</div>
+          <div class="badge a">&#9650; +8,7%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Investimento</div>
+          <div class="kpi-val">R$ 960</div>
+          <div class="kpi-note">R$30/dia</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pessoas alcançadas</div>
+          <div class="kpi-val" style="color:var(--green)">65.367</div>
+          <div class="badge g">&#9650; +73,7%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <div class="c-title">Conversas por mês</div>
+      <div class="c-sub">Quantas pessoas iniciaram conversa no WhatsApp</div>
+      <div class="c-wrap"><canvas id="sp_main"></canvas></div>
+    </div>
+
+    <div class="ins pos" style="margin-top:12px">
+      <div class="ins-tag">Tá excelente</div>
+      <div class="ins-title">Resultado quase dobrou</div>
+      <div class="ins-body">De 220 pra 367 conversas (+66,8%). Focamos o orçamento na campanha que funcionava melhor e o resultado veio. Alcance quase dobrou também (65 mil pessoas).</div>
+    </div>
+    <div class="ins pos">
+      <div class="ins-tag">Tá saudável</div>
+      <div class="ins-title">Escalou sem estourar o custo</div>
+      <div class="ins-body">Mesmo investindo 81% a mais, o custo por conversa só subiu 8,7% (de R$2,41 pra R$2,62). Tem espaço pra continuar crescendo.</div>
+    </div>
+  </div>
+
+  <!-- ═══ GERAL ═══ -->
+  <div id="geral" class="account">
+    <div class="section">
+      <div class="s-title">As duas contas juntas — 60 dias</div>
+      <div class="consol-grid">
+        <div class="consol-card">
+          <div class="consol-label">Investimento total</div>
+          <div class="consol-val">R$ 3.327</div>
+        </div>
+        <div class="consol-card">
+          <div class="consol-label">Conversas no WhatsApp</div>
+          <div class="consol-val" style="color:var(--green)">1.211</div>
+        </div>
+        <div class="consol-card">
+          <div class="consol-label">Custo por conversa</div>
+          <div class="consol-val">R$ 2,75</div>
+        </div>
+        <div class="consol-card">
+          <div class="consol-label">Pessoas alcançadas</div>
+          <div class="consol-val">97.666</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <div class="c-title">TOPVER vs. SPIA — Último mês</div>
+      <div class="c-sub">Comparativo lado a lado</div>
+      <div class="c-wrap"><canvas id="compare"></canvas></div>
+    </div>
+
+    <div class="ins pos" style="margin-top:12px">
+      <div class="ins-tag">Destaque</div>
+      <div class="ins-title">+1.200 conversas com R$2,75 cada</div>
+      <div class="ins-body">Em 60 dias, as duas contas juntas geraram 1.211 conversas no WhatsApp. A SPIA quase dobrou os resultados e a TOPVER se manteve estável.</div>
+    </div>
+  </div>
+
+  <!-- ═══ PRÓXIMOS PASSOS ═══ -->
+  <div id="proximos" class="account">
+    <div class="next-hero">
+      <h3>Abril: Conectar WhatsApp ao Meta</h3>
+      <p>
+        Hoje o anúncio traz <b>qualquer pessoa que queira mandar mensagem</b>. Ao conectar o WhatsApp ao Meta,
+        o algoritmo aprende <b>quem realmente compra</b> e passa a buscar gente parecida.<br><br>
+        Resultado: <b>menos mensagens, porém de gente mais qualificada</b>. Menos trabalho pra atender, mais resultado.
+      </p>
+    </div>
+
+    <div class="section">
+      <div class="s-title">Como vai funcionar</div>
+      <div class="step-timeline">
+        <div class="step current">
+          <div class="step-dot"></div>
+          <div class="step-label">Esta semana</div>
+          <div class="step-title">Conexão via QR Code</div>
+          <div class="step-body">Você (ou alguém da equipe) <b>escaneia um QR Code</b> no celular que tem o WhatsApp de cada loja. É rápido, simples, sem instalar nada.</div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div class="step-label">Após conexão</div>
+          <div class="step-title">A gente configura tudo</div>
+          <div class="step-body">Configuramos o Meta pra <b>rastrear quais mensagens viram venda</b>. Feito do nosso lado, sem precisar de nada da equipe.</div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div class="step-label">Semana seguinte</div>
+          <div class="step-title">Campanhas otimizadas pra venda</div>
+          <div class="step-body">Mudamos a otimização de "quantidade de mensagens" pra <b>"mensagens que viram venda"</b>. O Meta passa a buscar compradores.</div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div class="step-label">Maio</div>
+          <div class="step-title">Resultados e ajuste</div>
+          <div class="step-body">Com 30 dias de dados, analisamos: <b>quantas vendas vieram dos anúncios</b> e ajustamos pra maximizar retorno.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-box">
+      <div class="qr-icon">&#128241;</div>
+      <h4>O que precisamos de você</h4>
+      <p>
+        Vamos enviar um <b>QR Code pra cada loja</b> (TOPVER e SPIA).<br>
+        É só escanear com o celular do WhatsApp. Menos de 1 minuto.<br><br>
+        <b>Depois disso, é com a gente.</b>
+      </p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Dados: Meta Ads Manager · 06/04/2026<br><b>Wander Fran - Clientes</b>
+  </footer>
+</div>
+
+<script>
+const tt={backgroundColor:'#1a1d26',borderColor:'#252832',borderWidth:1,titleColor:'#eaecf2',bodyColor:'#a0a6b8',padding:10,cornerRadius:8,titleFont:{family:'DM Sans',weight:'600',size:12},bodyFont:{family:'DM Sans',size:11}};
+const gc='rgba(37,40,50,.6)',tc='#636a80',tf={family:'DM Sans',size:10};
+Chart.defaults.font.family='DM Sans';
+
+function showTab(id,el){
+  document.querySelectorAll('.account').forEach(e=>e.classList.remove('visible'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById(id).classList.add('visible');
+  el.classList.add('active');
+  el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+
+new Chart(document.getElementById('tv_main'),{type:'bar',data:{labels:['Jan–Fev','Fev–Mar','Mar–Abr'],datasets:[
+  {label:'Conversas',data:[344,309,315],backgroundColor:['rgba(79,143,247,.5)','rgba(79,143,247,.5)','rgba(79,143,247,.85)'],borderRadius:6,borderSkipped:false,yAxisID:'y'},
+  {label:'Custo (R$)',data:[2.78,2.82,3.07],type:'line',borderColor:'#fbbf24',pointBackgroundColor:'#fbbf24',pointRadius:4,borderWidth:2,tension:.3,yAxisID:'y1'}
+]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{position:'top',align:'end',labels:{color:tc,font:tf,usePointStyle:true,pointStyle:'circle',padding:12}},tooltip:tt},scales:{x:{grid:{display:false},ticks:{color:tc,font:tf}},y:{grid:{color:gc},ticks:{color:tc,font:tf}},y1:{position:'right',grid:{display:false},ticks:{color:'#fbbf24',font:tf,callback:v=>'R$'+v.toFixed(2)},min:2,max:3.5}}}});
+
+new Chart(document.getElementById('sp_main'),{type:'bar',data:{labels:['Fev–Mar','Mar–Abr'],datasets:[
+  {label:'Conversas',data:[220,367],backgroundColor:['rgba(167,139,250,.5)','rgba(167,139,250,.85)'],borderRadius:6,borderSkipped:false,yAxisID:'y'},
+  {label:'Custo (R$)',data:[2.41,2.62],type:'line',borderColor:'#fbbf24',pointBackgroundColor:'#fbbf24',pointRadius:5,borderWidth:2,tension:.3,yAxisID:'y1'}
+]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{position:'top',align:'end',labels:{color:tc,font:tf,usePointStyle:true,pointStyle:'circle',padding:12}},tooltip:tt},scales:{x:{grid:{display:false},ticks:{color:tc,font:tf}},y:{grid:{color:gc},ticks:{color:tc,font:tf}},y1:{position:'right',grid:{display:false},ticks:{color:'#fbbf24',font:tf,callback:v=>'R$'+v.toFixed(2)},min:2,max:3.2}}}});
+
+new Chart(document.getElementById('compare'),{type:'bar',data:{labels:['Conversas','Investimento (R$)','Alcance (÷100)'],datasets:[
+  {label:'TOPVER',data:[315,966,323],backgroundColor:'rgba(79,143,247,.7)',borderRadius:6,borderSkipped:false},
+  {label:'SPIA',data:[367,960,654],backgroundColor:'rgba(167,139,250,.7)',borderRadius:6,borderSkipped:false}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end',labels:{color:tc,font:tf,usePointStyle:true,pointStyle:'circle',padding:12}},tooltip:tt},scales:{x:{grid:{display:false},ticks:{color:tc,font:tf}},y:{grid:{color:gc},ticks:{color:tc,font:tf}}}}});
+</script>
+</body>
+</html>
